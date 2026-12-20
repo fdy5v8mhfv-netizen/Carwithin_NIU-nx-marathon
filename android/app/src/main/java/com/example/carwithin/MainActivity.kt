@@ -2594,6 +2594,7 @@ class MainActivity : ComponentActivity() {
                         NiuPhotoModel.PLAY -> R.drawable.niu_nxt_play
                         NiuPhotoModel.MT_SPORT_2026 -> R.drawable.niu_mt_sport
                         NiuPhotoModel.FXT_SPORT -> R.drawable.niu_fxt_sport
+                        NiuPhotoModel.NX_MARATHON -> R.drawable.niu_fxt_sport
                     },
                     label = photo.title,
                     subtitle = "蓝牙 · JPEG ${options[NiuPhotoField.WIDTH]}×${options[NiuPhotoField.HEIGHT]} · " +
@@ -2763,6 +2764,7 @@ class MainActivity : ComponentActivity() {
                         model.needsVerification -> "蓝牙图片导航 · 待实车验证"
                         model.isWind -> "蓝牙图片导航 · 非 Pro 版"
                         model == NiuPhotoModel.MT_SPORT_2026 -> "蓝牙图片导航 · 已验证"
+                        model == NiuPhotoModel.NX_MARATHON -> "蓝牙图片导航 · NX 马拉松 5 寸"
                         else -> "蓝牙图片导航"
                     }) { modelOpen = true }
                 Rule()

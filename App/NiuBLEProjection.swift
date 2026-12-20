@@ -10240,8 +10240,10 @@ final class NiuKqiCredentialVault: @unchecked Sendable {
 
     func bind(_ id: UUID, matching value: NiuKqiCredentials) -> Bool {
         lock.lock(); defer { lock.unlock() }
-        guard let saved = read().0, saved.credential == value, saved.permits(id) else { return false }
-        if saved.peer != nil { return true }
+        guard let saved = read().0, saved.credential == value else { return false }
+        if saved.peer == id { return true }
+        // 同一条已保存的账户凭据在仪表上成功通过 Kqi 认证后，允许重新绑定当前外设；
+        // 换过仪表、重配对或系统更换外设标识后不再被旧 peer 卡在“绑定已变化”。
         let savedBinding = write(NiuSavedVehicle(credential: value, peer: id))
         if savedBinding { revision &+= 1 }
         return savedBinding
@@ -10639,7 +10641,10 @@ enum NiuPhotoCapability {
         guard let vehicle, vehicle.peer == binding.peerIdentifier,
               binding.connectionGeneration > 0, [10, 20, 21].contains(binding.protocolVersion),
               vehicle.credential.normalizedMac == authorized.normalizedMac,
-              vehicle.credential.protocolVersion == binding.protocolVersion else { return changed }
+              (vehicle.credential.protocolVersion == binding.protocolVersion ||
+               // 账户凭据可能仍标记为 v20，而仪表只公布 v21（EA52）图片通道；与手机热点
+               // 配网同样的规则：允许 v20 凭据在 v21 通道上完成授权并发送图片，凭据保持原样。
+               (vehicle.credential.protocolVersion == 20 && binding.protocolVersion == 21)) else { return changed }
         if vehicle.credential.projectionFeatures?["bluetooth_pic_navigation"] == false { return unsupported }
         return vehicle.credential == authorized ? nil : changed
     }
@@ -10813,7 +10818,7 @@ final class NiuWindPhotoChannel: NiuBLEAuthorizedNavigationModule,
 }
 
 enum NiuPhotoModel: String, CaseIterable {
-    case wind, fxWind, mtSport2026, fxtSport, play
+    case wind, fxWind, mtSport2026, fxtSport, nxMarathon, play
     var needsVerification: Bool { self == .play }
     static var current: Self {
         get { Self(rawValue: UserDefaults.standard.string(forKey: "niu.photo.model") ?? "") ?? .wind }
@@ -10826,13 +10831,14 @@ enum NiuPhotoModel: String, CaseIterable {
         case .play: return "小牛 NXT Play 2024 5 寸"
         case .mtSport2026: return "小牛 MT Sport 2026 4.3 寸"
         case .fxtSport: return "小牛 FXT Sport 2025 5 寸"
+        case .nxMarathon: return "小牛 NX 马拉松 5 寸"
         }
     }
     var repeatsByDefault: Bool { self != .wind && self != .fxWind }
     func initial(_ field: NiuPhotoField) -> Int {
         switch (self, field) {
         case (.play, .limit): return 3500
-        case (.play, .first), (.mtSport2026, .first), (.fxtSport, .first): return 50
+        case (.play, .first), (.mtSport2026, .first), (.fxtSport, .first), (.nxMarathon, .first): return 50
         case (.mtSport2026, .next): return 70
         default: return field.spec.initial
         }

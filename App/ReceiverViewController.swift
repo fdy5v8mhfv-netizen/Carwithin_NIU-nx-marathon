@@ -11929,6 +11929,7 @@ extension ReceiverViewController {
             case .play: icon = "niu_nxt_play"
             case .mtSport2026: icon = "niu_mt_sport"
             case .fxtSport: icon = "niu_fxt_sport"
+            case .nxMarathon: icon = "niu_fxt_sport"
             }
             var row = SettingsRow.action(model.title, icon: (icon, .label)) { [weak self] in
                 guard let self, !self.running, !self.waitingForNetwork else { return }
@@ -14754,6 +14755,7 @@ extension ReceiverViewController {
             case .wind, .fxWind: modelNote = CWL("普通版，非 Pro 版。")
             case .mtSport2026: modelNote = CWL("已验证。")
             case .fxtSport: modelNote = ""
+            case .nxMarathon: modelNote = CWL("NX 马拉松 5 寸 · 蓝牙图片投屏，默认参数沿用 FXT Sport 5 寸。")
             case .play: modelNote = CWL("参数待实车验证。")
             }
             return [

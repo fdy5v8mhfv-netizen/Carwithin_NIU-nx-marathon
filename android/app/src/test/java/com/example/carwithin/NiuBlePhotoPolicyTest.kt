@@ -12,7 +12,10 @@ class NiuBlePhotoPolicyTest {
         assertNull(NiuBlePhotoPolicy.blocked(vehicle.copy(projectionFeatures =
             mapOf("bluetooth_pic_navigation" to true, "wifi_navigation" to true)), binding))
         assertEquals(NiuBlePhotoPolicy.AUTH_CHANGED, NiuBlePhotoPolicy.blocked(null, binding))
-        assertEquals(NiuBlePhotoPolicy.AUTH_CHANGED, NiuBlePhotoPolicy.blocked(vehicle, binding.copy(protocolVersion = 21)))
+        // 账户凭据 v20 可在仪表仅提供 v21 图片通道时继续授权发送（NX 马拉松等）。
+        assertNull(NiuBlePhotoPolicy.blocked(vehicle, binding.copy(protocolVersion = 21)))
+        assertEquals(NiuBlePhotoPolicy.AUTH_CHANGED, NiuBlePhotoPolicy.blocked(
+            vehicle.copy(protocolVersion = 21), binding))
         assertEquals(NiuBlePhotoPolicy.AUTH_CHANGED, NiuBlePhotoPolicy.blocked(vehicle, binding.copy(peer = "12:23:34:45:56:67")))
     }
 

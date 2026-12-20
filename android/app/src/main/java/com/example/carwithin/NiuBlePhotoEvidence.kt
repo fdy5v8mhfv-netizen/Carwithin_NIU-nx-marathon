@@ -10,7 +10,9 @@ internal object NiuBlePhotoPolicy {
     private const val TTL = 30L * 24 * 60 * 60 * 1000
 
     fun blocked(credentials: NiuKqiCredentials?, binding: NiuLiveConnectionContext): String? = when {
-        credentials == null || binding.generation <= 0L || binding.protocolVersion != credentials.protocolVersion ||
+        credentials == null || binding.generation <= 0L ||
+            (binding.protocolVersion != credentials.protocolVersion &&
+             !(credentials.protocolVersion == 20 && binding.protocolVersion == 21)) ||
             !credentials.matchesPeer(binding.peer) -> AUTH_CHANGED
         credentials.projectionFeatures["bluetooth_pic_navigation"] == false -> UNSUPPORTED
         else -> null
