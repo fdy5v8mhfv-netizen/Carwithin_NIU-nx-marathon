@@ -7378,8 +7378,9 @@ final class NiuBluetoothViewController: UIViewController, CBCentralManagerDelega
         guard let binding = liveSessionController.context,
               let auth = liveSessionController.session?.authorizationProvider as? NiuKqiAuthorizationProvider else { return }
         if let reason = auth.photoRefusal(binding) {
-            photoAuthorizationNotice = reason
-            appendDiagnosticLog(.photoStage(reason))
+            let detail = "通道 v\(binding.protocolVersion) · \(NiuKqiCredentialVault.shared.describe())"
+            appendDiagnosticLog(.photoStage("蓝牙图片拒绝：\(reason) · \(detail)"))
+            photoAuthorizationNotice = reason == NiuPhotoCapability.changed ? reason + "（\(detail)）" : reason
             return
         }
         let key = auth.photoReceiptKey(binding)
