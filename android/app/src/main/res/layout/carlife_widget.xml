@@ -1,0 +1,15 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="10dp"
+    android:background="@drawable/carlife_widget_background">
+    <include layout="@layout/widget_header" />
+    <include layout="@layout/widget_details" />
+    <ImageView
+        android:id="@+id/widget_picture"
+        android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:padding="3dp"
+        android:src="@drawable/widget_scooter" android:scaleType="fitCenter"
+        android:importantForAccessibility="no" />
+    <include layout="@layout/widget_action" />
+</LinearLayout>
