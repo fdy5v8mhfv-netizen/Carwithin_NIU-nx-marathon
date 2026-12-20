@@ -2761,10 +2761,10 @@ class MainActivity : ComponentActivity() {
             Group("小牛蓝牙投屏", headerIcon = R.drawable.niu_nx_wind_pro) {
                 Setting(SettingsSymbols.Cube, Blue, "车型预设", model.title,
                     subtitle = when {
+                        model == NiuPhotoModel.MT_SPORT_2026 -> "蓝牙图片导航 · 已验证"
+                        model == NiuPhotoModel.NX_MARATHON -> "蓝牙图片导航 · NX 马拉松 5 寸 · 待实车验证"
                         model.needsVerification -> "蓝牙图片导航 · 待实车验证"
                         model.isWind -> "蓝牙图片导航 · 非 Pro 版"
-                        model == NiuPhotoModel.MT_SPORT_2026 -> "蓝牙图片导航 · 已验证"
-                        model == NiuPhotoModel.NX_MARATHON -> "蓝牙图片导航 · NX 马拉松 5 寸"
                         else -> "蓝牙图片导航"
                     }) { modelOpen = true }
                 Rule()

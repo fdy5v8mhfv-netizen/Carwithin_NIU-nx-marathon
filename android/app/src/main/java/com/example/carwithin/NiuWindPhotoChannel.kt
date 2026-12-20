@@ -108,10 +108,12 @@ internal enum class NiuPhotoModel(val title: String) {
 
     val isWind get() = this == WIND || this == FX_WIND
     val skipSameByDefault get() = isWind
-    val needsVerification get() = this == PLAY
+    val needsVerification get() = this == PLAY || this == NX_MARATHON
 
     fun initial(field: NiuPhotoField) = when {
         this == PLAY && field == NiuPhotoField.LIMIT -> 3500
+        this == NX_MARATHON && field == NiuPhotoField.LIMIT -> 6144
+        this == NX_MARATHON && field == NiuPhotoField.INTERVAL -> 500
         !isWind && field == NiuPhotoField.FIRST -> 50
         this == MT_SPORT_2026 && field == NiuPhotoField.NEXT -> 70
         else -> field.initial

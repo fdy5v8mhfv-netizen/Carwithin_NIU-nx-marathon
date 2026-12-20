@@ -7378,9 +7378,8 @@ final class NiuBluetoothViewController: UIViewController, CBCentralManagerDelega
         guard let binding = liveSessionController.context,
               let auth = liveSessionController.session?.authorizationProvider as? NiuKqiAuthorizationProvider else { return }
         if let reason = auth.photoRefusal(binding) {
-            let detail = "通道 v\(binding.protocolVersion) · \(NiuKqiCredentialVault.shared.describe())"
-            appendDiagnosticLog(.photoStage("蓝牙图片拒绝：\(reason) · \(detail)"))
-            photoAuthorizationNotice = reason == NiuPhotoCapability.changed ? reason + "（\(detail)）" : reason
+            photoAuthorizationNotice = reason
+            appendDiagnosticLog(.photoStage(reason))
             return
         }
         let key = auth.photoReceiptKey(binding)
@@ -11984,8 +11983,16 @@ final class NiuKqiAuthorizationProvider: NiuVehicleAuthorizationProvider {
     func photoRefusal(_ binding: NiuLiveVehicleConnectionContext) -> String? {
         guard binding.peerIdentifier == peer,
               binding.connectionGeneration == authorizedConnectionGeneration else { return NiuPhotoCapability.changed }
-        return NiuPhotoCapability.refusal(vehicle: NiuKqiCredentialVault.shared.boundPhotoVehicle(),
-                                          authorized: credentials, binding: binding)
+        let vehicle = NiuKqiCredentialVault.shared.boundPhotoVehicle()
+        guard let reason = NiuPhotoCapability.refusal(vehicle: vehicle, authorized: credentials,
+                                                      binding: binding) else { return nil }
+        guard reason == NiuPhotoCapability.changed else { return reason }
+        // 仅在“绑定/授权已变化”时附带现场参数，提示与诊断日志使用同一份文本。
+        // 不输出密码、票据或仪表标识，只给协议版本、脱敏 MAC 与绑定是否一致。
+        let boundPeer: UUID? = vehicle.flatMap { $0.peer }
+        let peerState = boundPeer == nil ? "凭据未绑定仪表"
+            : (boundPeer == binding.peerIdentifier ? "绑定一致" : "绑定与当前仪表不一致")
+        return reason + "（通道 v\(binding.protocolVersion) · \(NiuKqiCredentialVault.shared.describe()) · \(peerState)）"
     }
 
     func photoChannel(_ binding: NiuLiveVehicleConnectionContext, mtu: Int) -> NiuWindPhotoChannel? {

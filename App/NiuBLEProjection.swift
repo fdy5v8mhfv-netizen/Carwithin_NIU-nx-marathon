@@ -10646,7 +10646,10 @@ enum NiuPhotoCapability {
                // 配网同样的规则：允许 v20 凭据在 v21 通道上完成授权并发送图片，凭据保持原样。
                (vehicle.credential.protocolVersion == 20 && binding.protocolVersion == 21)) else { return changed }
         if vehicle.credential.projectionFeatures?["bluetooth_pic_navigation"] == false { return unsupported }
-        return vehicle.credential == authorized ? nil : changed
+        // 同一辆车的凭据可能在实时会话期间被云端票据刷新（密码、票据或能力标记变化，MAC 不变）。
+        // 本连接已用会话创建时的凭据完成 Kqi 认证；只要保存的仍是同一辆车（上面已比对完整 MAC），
+        // 能力标记按最新保存值判断，不因快照不同而拒绝已授权的连接。
+        return nil
     }
 
     static func receiptKey(vehicle: String, binding: NiuLiveVehicleConnectionContext) -> String {
@@ -10819,7 +10822,7 @@ final class NiuWindPhotoChannel: NiuBLEAuthorizedNavigationModule,
 
 enum NiuPhotoModel: String, CaseIterable {
     case wind, fxWind, mtSport2026, fxtSport, nxMarathon, play
-    var needsVerification: Bool { self == .play }
+    var needsVerification: Bool { self == .play || self == .nxMarathon }
     static var current: Self {
         get { Self(rawValue: UserDefaults.standard.string(forKey: "niu.photo.model") ?? "") ?? .wind }
         set { UserDefaults.standard.set(newValue.rawValue, forKey: "niu.photo.model") }
@@ -10838,6 +10841,9 @@ enum NiuPhotoModel: String, CaseIterable {
     func initial(_ field: NiuPhotoField) -> Int {
         switch (self, field) {
         case (.play, .limit): return 3500
+        // NX 马拉松：画幅沿用 FXT Sport 5 寸；有车主反馈大图会导致仪表重启，默认降低单图上限并放慢节拍。
+        case (.nxMarathon, .limit): return 6144
+        case (.nxMarathon, .interval): return 500
         case (.play, .first), (.mtSport2026, .first), (.fxtSport, .first), (.nxMarathon, .first): return 50
         case (.mtSport2026, .next): return 70
         default: return field.spec.initial

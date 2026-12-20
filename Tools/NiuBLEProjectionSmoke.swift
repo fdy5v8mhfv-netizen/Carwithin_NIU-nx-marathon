@@ -476,6 +476,37 @@ struct NiuBLEProjectionSmoke {
         precondition(!NiuPhotoCapability.recent(10, now: 9))
         precondition(NiuPhotoCapability.failure(.busy) == NiuPhotoCapability.busy)
         precondition(NiuPhotoCapability.failure(.acknowledgementTimeout(attempts: 2)).contains("超时"))
+
+        // NX 马拉松：5 寸蓝牙图片预设，画幅沿用 FXT Sport，默认单图上限与节拍更保守。
+        let marathon = NiuPhotoModel.nxMarathon
+        precondition(NiuPhotoModel.allCases.contains(marathon))
+        precondition(marathon.needsVerification && marathon.repeatsByDefault)
+        precondition(marathon.title.contains("NX 马拉松"))
+        precondition(marathon.initial(.width) == 345 && marathon.initial(.height) == 255)
+        precondition(marathon.initial(.limit) == 6144)
+        precondition(marathon.initial(.first) == 50 && marathon.initial(.next) == 30)
+        precondition(marathon.initial(.interval) == 500)
+
+        // 云端凭据 v20 + 仪表 v21（EA52）通道：允许授权发送；不同车辆或绑定缺失仍拒绝。
+        let v20 = NiuKqiCredentials(bleMac: "00:11:22:33:44:55", blePassword: "test",
+            bleAes: nil, bleSign: nil, bleName: nil, protocolVersion: 20)
+        let v21 = NiuKqiCredentials(bleMac: "00:11:22:33:44:55", blePassword: "test",
+            bleAes: nil, bleSign: nil, bleName: nil, protocolVersion: 21)
+        let v21Binding = NiuLiveVehicleConnectionContext(peerIdentifier: peer, connectionGeneration: 1,
+                                                         protocolVersion: 21)
+        precondition(NiuPhotoCapability.refusal(vehicle: NiuSavedVehicle(credential: v20, peer: peer),
+                                                authorized: v20, binding: v21Binding) == nil)
+        // 同车凭据在会话期间被云端刷新（票据/密码变化，MAC 不变）不阻断已授权连接。
+        precondition(NiuPhotoCapability.refusal(vehicle: NiuSavedVehicle(credential: v21, peer: peer),
+                                                authorized: v20, binding: v21Binding) == nil)
+        precondition(NiuPhotoCapability.refusal(vehicle: NiuSavedVehicle(credential: v20, peer: peer),
+                                                authorized: v21, binding: v21Binding) == nil)
+        let otherCar = NiuKqiCredentials(bleMac: "00:11:22:33:44:66", blePassword: "test",
+            bleAes: nil, bleSign: nil, bleName: nil, protocolVersion: 20)
+        precondition(NiuPhotoCapability.refusal(vehicle: NiuSavedVehicle(credential: otherCar, peer: peer),
+                                                authorized: v20, binding: v21Binding) == NiuPhotoCapability.changed)
+        precondition(NiuPhotoCapability.refusal(vehicle: NiuSavedVehicle(credential: v20, peer: nil),
+                                                authorized: v20, binding: v21Binding) == NiuPhotoCapability.changed)
     }
 
     static func main() {
