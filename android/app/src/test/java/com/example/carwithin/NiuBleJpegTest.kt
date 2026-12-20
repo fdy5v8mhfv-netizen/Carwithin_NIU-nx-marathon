@@ -64,8 +64,9 @@ class NiuBleJpegTest {
             assertEquals(1L, custom(1).remainingDelayMs(10, 0L))
             assertEquals(20L, custom(100).remainingDelayMs(10, 80L))
             assertEquals(0L, custom(299).remainingDelayMs(10, 300L))
-            assertEquals(300L, custom(-1).intervalMs(10))
-            assertEquals(300L, custom(60001).intervalMs(10))
+            val defaultInterval = NiuPhotoOptions(model)[NiuPhotoField.INTERVAL].toLong()
+            assertEquals(defaultInterval, custom(-1).intervalMs(10))
+            assertEquals(defaultInterval, custom(60001).intervalMs(10))
             assertEquals(200L, custom(0).copy(adaptive = true).intervalMs(10))
         }
     }
