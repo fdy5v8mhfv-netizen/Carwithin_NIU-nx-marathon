@@ -134,7 +134,7 @@ class NiuWifiJoinTest {
         assertEquals(50, marathon[NiuPhotoField.FIRST])
         assertEquals(30, marathon[NiuPhotoField.NEXT])
         assertEquals(500L, marathon.intervalMs(9))
-        assertEquals(6144, marathon[NiuPhotoField.LIMIT])
+        assertEquals(9216, marathon[NiuPhotoField.LIMIT])
         assertEquals("小牛 FXT Sport 2025 5 寸", NiuPhotoModel.FXT_SPORT.title)
         val options = NiuPhotoOptions(NiuPhotoModel.MT_SPORT_2026)
         assertEquals("小牛 MT Sport 2026 4.3 寸", options.model.title)

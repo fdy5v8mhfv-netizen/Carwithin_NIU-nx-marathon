@@ -14755,7 +14755,7 @@ extension ReceiverViewController {
             case .wind, .fxWind: modelNote = CWL("普通版，非 Pro 版。")
             case .mtSport2026: modelNote = CWL("已验证。")
             case .fxtSport: modelNote = ""
-            case .nxMarathon: modelNote = CWL("NX 马拉松 5 寸 · 参数待实车验证；画幅沿用 FXT Sport 5 寸，单图上限 6 KiB、间隔 500 ms。")
+            case .nxMarathon: modelNote = CWL("NX 马拉松 5 寸 · 参数待实车验证；画幅沿用 FXT Sport 5 寸，单图上限 9 KiB、间隔 500 ms。")
             case .play: modelNote = CWL("参数待实车验证。")
             }
             return [

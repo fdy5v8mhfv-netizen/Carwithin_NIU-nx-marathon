@@ -477,13 +477,13 @@ struct NiuBLEProjectionSmoke {
         precondition(NiuPhotoCapability.failure(.busy) == NiuPhotoCapability.busy)
         precondition(NiuPhotoCapability.failure(.acknowledgementTimeout(attempts: 2)).contains("超时"))
 
-        // NX 马拉松：5 寸蓝牙图片预设，画幅沿用 FXT Sport，默认单图上限与节拍更保守。
+        // NX 马拉松：5 寸蓝牙图片预设，画幅沿用 FXT Sport，节拍放慢到 500 ms，单图上限与 FXT 一致（9216）。
         let marathon = NiuPhotoModel.nxMarathon
         precondition(NiuPhotoModel.allCases.contains(marathon))
         precondition(marathon.needsVerification && marathon.repeatsByDefault)
         precondition(marathon.title.contains("NX 马拉松"))
         precondition(marathon.initial(.width) == 345 && marathon.initial(.height) == 255)
-        precondition(marathon.initial(.limit) == 6144)
+        precondition(marathon.initial(.limit) == 9216)
         precondition(marathon.initial(.first) == 50 && marathon.initial(.next) == 30)
         precondition(marathon.initial(.interval) == 500)
 

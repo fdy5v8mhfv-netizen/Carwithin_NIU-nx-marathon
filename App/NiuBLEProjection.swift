@@ -10841,8 +10841,10 @@ enum NiuPhotoModel: String, CaseIterable {
     func initial(_ field: NiuPhotoField) -> Int {
         switch (self, field) {
         case (.play, .limit): return 3500
-        // NX 马拉松：画幅沿用 FXT Sport 5 寸；有车主反馈大图会导致仪表重启，默认降低单图上限并放慢节拍。
-        case (.nxMarathon, .limit): return 6144
+        // NX 马拉松：画幅沿用 FXT Sport 5 寸；节拍放慢到 500 ms。单图上限先按 6 KiB 保守取值，
+        // 实车首帧（345×255 仪表/地图画面）在 1% 质量下仍可能超过 6 KiB 导致准备失败，改为与同为
+        // 5 寸的 FXT Sport 一致的 9216 字节（上限只放宽编码质量搜索空间，不强制发大图）。
+        case (.nxMarathon, .limit): return 9216
         case (.nxMarathon, .interval): return 500
         case (.play, .first), (.mtSport2026, .first), (.fxtSport, .first), (.nxMarathon, .first): return 50
         case (.mtSport2026, .next): return 70

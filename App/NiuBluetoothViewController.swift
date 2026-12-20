@@ -2730,6 +2730,8 @@ final class NiuBluetoothViewController: UIViewController, CBCentralManagerDelega
             settings = loaded
             buildOfflinePreview()
         }
+        // 蓝牙输出设置（图片大小上限/画幅/间隔）改完返回时同步，避免继续用进入页面时的旧快照。
+        if windPhotoEnabled { imageProfile = NiuPhotoField.profile() }
         reloadAuthorizedIntegrationSettings()
     }
 
@@ -7333,11 +7335,32 @@ final class NiuBluetoothViewController: UIViewController, CBCentralManagerDelega
         let quality = Double(qualityPercent) / 100
         lastCapture = ProcessInfo.processInfo.systemUptime
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            var preparationFailure: String?
             let photo = autoreleasepool { () -> NiuBLEPreparedNavigationImage? in
-                guard let image = NiuContinuousNavigationTestViewController.image(from: frame) else { return nil }
-                return try? NiuAdaptiveNavigationImagePreparer.prepare(
-                    image: image, profile: profile, initialQuality: quality, videoFit: videoFit
-                )
+                guard let image = NiuContinuousNavigationTestViewController.image(from: frame) else {
+                    preparationFailure = CWL("无法从来源帧生成图像")
+                    return nil
+                }
+                do {
+                    let prepared = try NiuAdaptiveNavigationImagePreparer.prepare(
+                        image: image, profile: profile, initialQuality: quality, videoFit: videoFit
+                    )
+                    if !prepared.inspection.isCompatible {
+                        preparationFailure = CWL("格式预检未通过：") +
+                            (prepared.inspection.reason ?? prepared.inspection.detail)
+                    }
+                    return prepared
+                } catch let error as NiuBLEImagePreparationError {
+                    if case .tooLarge(let bytes) = error {
+                        preparationFailure = CWL("最低质量 JPEG 仍需 \(bytes) 字节，超过单图上限 \(profile.maximumFileBytes) 字节；请到蓝牙输出设置调高「图片大小上限」")
+                    } else {
+                        preparationFailure = error.description
+                    }
+                    return nil
+                } catch {
+                    preparationFailure = error.localizedDescription
+                    return nil
+                }
             }
             DispatchQueue.main.async {
                 guard let self, self.livePhotoID == id else { return }
@@ -7348,11 +7371,15 @@ final class NiuBluetoothViewController: UIViewController, CBCentralManagerDelega
                         self.capturePhoto(id)
                         return
                     }
-                    self.endLivePhotos(CWL("图片压缩、格式或通道检查失败，已停止。"))
+                    let reason = preparationFailure ?? photo?.inspection.reason
+                        ?? photo?.inspection.detail ?? CWL("未知原因")
+                    self.appendDiagnosticLog(.photoStage("连续投屏首帧准备失败：\(reason)"))
+                    self.endLivePhotos(CWL("图片压缩、格式或通道检查失败，已停止。") + "（\(reason)）")
                     return
                 }
                 guard let source = self.navigationProvider, source === self.photoSource,
                       self.isNavigationProviderLive(source), !self.authorizedIntegration.isTransferActive else {
+                    self.appendDiagnosticLog(.photoStage("首帧准备完成时来源已停止或传输通道被占用"))
                     self.endLivePhotos(CWL("图片压缩、格式或通道检查失败，已停止。"))
                     return
                 }

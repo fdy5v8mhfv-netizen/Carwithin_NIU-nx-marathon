@@ -112,7 +112,7 @@ internal enum class NiuPhotoModel(val title: String) {
 
     fun initial(field: NiuPhotoField) = when {
         this == PLAY && field == NiuPhotoField.LIMIT -> 3500
-        this == NX_MARATHON && field == NiuPhotoField.LIMIT -> 6144
+        this == NX_MARATHON && field == NiuPhotoField.LIMIT -> 9216
         this == NX_MARATHON && field == NiuPhotoField.INTERVAL -> 500
         !isWind && field == NiuPhotoField.FIRST -> 50
         this == MT_SPORT_2026 && field == NiuPhotoField.NEXT -> 70
